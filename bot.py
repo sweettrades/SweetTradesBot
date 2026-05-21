@@ -4,9 +4,8 @@ from discord.ext import commands
 from dotenv import load_dotenv
 import os
 
-# Load .env file
+# Load token from .env
 load_dotenv()
-
 TOKEN = os.getenv("TOKEN")
 
 # Bot setup
@@ -17,7 +16,7 @@ bot = commands.Bot(
     intents=intents
 )
 
-# When bot turns on
+# Bot online event
 @bot.event
 async def on_ready():
     try:
@@ -29,38 +28,28 @@ async def on_ready():
     print(f"Logged in as {bot.user}")
 
 # /entry command
-@bot.tree.command(name="entry", description="Trading entry calculator")
+@bot.tree.command(name="entry", description="Calculate 64% pullback entry")
 @app_commands.describe(
-    entry="Entry price",
-    stop="Stop loss price",
-    target="Target price"
+    start="Starting price",
+    high="High price"
 )
 async def entry(
     interaction: discord.Interaction,
-    entry: float,
-    stop: float,
-    target: float
+    start: float,
+    high: float
 ):
-    risk = round(entry - stop, 4)
-    reward = round(target - entry, 4)
 
-    if risk <= 0:
-        await interaction.response.send_message(
-            "Stop must be below entry price.",
-            ephemeral=True
-        )
-        return
-
-    rr = round(reward / risk, 2)
+    move = high - start
+    pullback = move * 0.64
+    entry_price = high - pullback
 
     message = (
-        f"📈 **Trade Setup**\n\n"
-        f"Entry: `{entry}`\n"
-        f"Stop: `{stop}`\n"
-        f"Target: `{target}`\n\n"
-        f"Risk Per Share: `{risk}`\n"
-        f"Reward Per Share: `{reward}`\n"
-        f"Risk/Reward Ratio: `1:{rr}`"
+        f"📈 **SweetTrades Entry Formula**\n\n"
+        f"Start: `{start}`\n"
+        f"High: `{high}`\n\n"
+        f"Move: `{round(move, 4)}`\n"
+        f"64% Pullback: `{round(pullback, 4)}`\n\n"
+        f"🎯 Entry Price: `{round(entry_price, 4)}`"
     )
 
     await interaction.response.send_message(message)
